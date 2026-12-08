@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CTASection } from "@/components/CTASection";
 import { ChemicalProcessGuide } from "@/components/ChemicalProcessGuide";
 import { EnergyUtilityGuide, utilityPage } from "@/components/EnergyUtilityGuide";
+import { GasApplicationGuide, GasApplicationResources, gasApplicationHero, gasResourceSlugs } from "@/components/GasApplicationGuide";
 import { HighVibrationGuide } from "@/components/HighVibrationGuide";
 import { JsonLd } from "@/components/JsonLd";
 import { Container, Section } from "@/components/Layout";
@@ -56,7 +57,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {};
   }
 
-  const image = slug === "steam-measurement" ? steamApplicationShareImage : slug === utilityPage.slug ? utilityPage.hero : application.image;
+  const shareImage = slug === "steam-measurement"
+    ? steamApplicationShareImage
+    : slug === "gas-flow-measurement"
+      ? gasApplicationHero
+      : undefined;
+  const image = shareImage ?? (slug === utilityPage.slug ? utilityPage.hero : application.image);
 
   const metadata = buildPageMetadata({
     title: application.detailPage.metadata.title,
@@ -65,8 +71,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     image: image.src,
     imageAlt: image.alt
   });
-  if (slug === "steam-measurement" && metadata.openGraph) {
-    metadata.openGraph.images = [{ url: absoluteUrl(image.src), alt: image.alt, width: steamApplicationShareImage.width, height: steamApplicationShareImage.height }];
+  if (shareImage && metadata.openGraph) {
+    metadata.openGraph.images = [{
+      url: absoluteUrl(shareImage.src),
+      alt: shareImage.alt,
+      width: shareImage.width,
+      height: shareImage.height
+    }];
   }
   return metadata;
 }
@@ -83,7 +94,8 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
   const isVibrationGuide = application.slug === "high-vibration-pipelines";
   const isUtilityGuide = application.slug === utilityPage.slug;
   const isSteamGuide = application.slug === "steam-measurement";
-  const hasCompactHero = isChemicalGuide || isVibrationGuide || isUtilityGuide || isSteamGuide;
+  const isGasGuide = application.slug === "gas-flow-measurement";
+  const hasCompactHero = isChemicalGuide || isVibrationGuide || isUtilityGuide || isSteamGuide || isGasGuide;
   const relatedProducts = products.filter((product) =>
     application.detailPage.relatedProductSlugs.includes(product.slug)
   );
@@ -111,6 +123,11 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
         const article = articles.find((item) => item.slug === resourceSlug);
         return article ? [article] : [];
       })
+    : isGasGuide
+    ? gasResourceSlugs.flatMap((resourceSlug) => {
+        const article = articles.find((item) => item.slug === resourceSlug);
+        return article ? [article] : [];
+      })
     : isChemicalGuide
     ? [
         ...chemicalResourcePriority.flatMap((resourceSlug) => {
@@ -129,9 +146,11 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
   const reviewMediumType = getApplicationReviewMediumType(application.slug);
   const reviewCta = (
     <CTASection
-      title={isSteamGuide ? "Discuss Your Steam Measurement Application" : isChemicalGuide ? "Discuss Your Chemical Process Application" : isVibrationGuide ? "Discuss Your High-Vibration Pipeline" : isUtilityGuide ? "Discuss Your Utility Flow Measurement Application" : application.detailPage.ctaTitle}
+      title={isSteamGuide ? "Discuss Your Steam Measurement Application" : isGasGuide ? "Discuss Your Gas Flow Measurement Requirements" : isChemicalGuide ? "Discuss Your Chemical Process Application" : isVibrationGuide ? "Discuss Your High-Vibration Pipeline" : isUtilityGuide ? "Discuss Your Utility Flow Measurement Application" : application.detailPage.ctaTitle}
       text={isSteamGuide
         ? "Share your steam operating conditions, flow range and installation details. Our team will review the application and confirm the appropriate meter configuration."
+        : isGasGuide
+        ? "Share your gas type, required measurement basis, operating flow range and installation conditions for an initial application review."
         : isChemicalGuide
         ? "Share the chemical, concentration, flow range and operating conditions. We’ll identify what else is needed for meter selection."
         : isVibrationGuide
@@ -140,7 +159,7 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
         ? "Share your utility type, measurement point, operating range and installation details. Velomac can review the application conditions and recommend a suitable meter direction."
         : "Share the media, pipe size, flow range, pressure, temperature and installation details for an application review."}
       href="/application-review"
-      buttonLabel={isSteamGuide ? "Submit Steam Application for Review" : isChemicalGuide ? "Review Your Chemical Application" : "Review This Application"}
+      buttonLabel={isSteamGuide ? "Submit Steam Application for Review" : isGasGuide ? "Start Gas Application Review" : isChemicalGuide ? "Review Your Chemical Application" : "Review This Application"}
       reviewCtaContext={{
         sourceType: "application_page",
         sourceSection: "bottom-application-review",
@@ -190,7 +209,7 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-industrial-700">
                 {application.detailPage.eyebrow}
               </p>
-              <h1 className={isUtilityGuide ? "mt-3 text-[1.875rem] font-semibold leading-[1.12] text-navy-950 sm:text-[2.5rem] sm:leading-[1.08]" : "mt-4 text-[1.875rem] font-semibold leading-[1.12] text-navy-950 sm:text-5xl sm:leading-[1.08]"}>
+              <h1 className={isUtilityGuide || isGasGuide ? "mt-3 text-[1.875rem] font-semibold leading-[1.12] text-navy-950 sm:text-[2.5rem] sm:leading-[1.08]" : "mt-4 text-[1.875rem] font-semibold leading-[1.12] text-navy-950 sm:text-5xl sm:leading-[1.08]"}>
                 {application.detailPage.h1}
               </h1>
               {isUtilityGuide ? (
@@ -199,7 +218,7 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
                   <p>Start with the operating range, measurement location and purpose before selecting the flowmeter.</p>
                 </div>
               ) : (
-              <p className="mt-3 text-lg leading-8 text-slate-600 sm:mt-5">
+              <p className={isGasGuide ? "mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:text-lg" : "mt-3 text-lg leading-8 text-slate-600 sm:mt-5"}>
                 {isChemicalGuide
                   ? "Flowmeter selection for chemical service starts with the medium, concentration, operating range and wetted-material compatibility."
                   : isVibrationGuide
@@ -214,7 +233,20 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
                 Request a Quote <span aria-hidden="true">→</span>
               </Link>
             </div>
-            {isSteamGuide ? <SteamSystemOverview /> : isUtilityGuide ? (
+            {isSteamGuide ? <SteamSystemOverview /> : isGasGuide ? (
+              <figure>
+                <Image
+                  src={gasApplicationHero.src}
+                  alt={gasApplicationHero.alt}
+                  width={gasApplicationHero.width}
+                  height={gasApplicationHero.height}
+                  priority
+                  sizes="(min-width: 1200px) 592px, (min-width: 1024px) 50vw, (min-width: 640px) calc(100vw - 48px), calc(100vw - 40px)"
+                  className="h-auto w-full object-contain"
+                />
+                <figcaption className="mt-2 text-xs leading-5 text-slate-600">Industrial gas-line context illustration, not a documented Velomac project installation.</figcaption>
+              </figure>
+            ) : isUtilityGuide ? (
               <figure>
                 <Image src={utilityPage.hero.src} alt={utilityPage.hero.alt} width={845} height={681} priority sizes="(min-width: 1200px) 592px, (min-width: 1024px) 50vw, (min-width: 640px) calc(100vw - 48px), calc(100vw - 40px)" className="h-auto w-full object-contain" />
                 <figcaption className="mt-2 text-xs leading-5 text-slate-600">{utilityPage.hero.caption}</figcaption>
@@ -237,6 +269,11 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
 
       {isSteamGuide ? (
         <SteamApplicationGuide products={relatedProducts} />
+      ) : isGasGuide ? (
+        <>
+          <GasApplicationGuide products={relatedProducts} />
+          {reviewCta}
+        </>
       ) : isChemicalGuide ? (
         <>
           <ChemicalProcessGuide products={relatedProducts} />
@@ -351,10 +388,12 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
         </>
       )}
 
-      {relatedResources.length ? (
+      {relatedResources.length ? (isGasGuide ? (
+        <GasApplicationResources articles={relatedResources} />
+      ) : (
         <Section className={isUtilityGuide || isSteamGuide ? "!py-9 sm:!py-12" : undefined}>
           <Container>
-            <SectionHeading eyebrow="Related Resources" title={isSteamGuide ? "Steam Flow Measurement Resources" : isChemicalGuide ? "Further Reading for Chemical Flow Measurement" : isUtilityGuide ? "Practical Notes for the Application Review" : "Practical notes for the application review"} compact={isUtilityGuide || isSteamGuide} />
+            <SectionHeading eyebrow="Related Resources" title={isSteamGuide ? "Steam Flow Measurement Resources" : isGasGuide ? "Gas Flow Measurement Resources" : isChemicalGuide ? "Further Reading for Chemical Flow Measurement" : isUtilityGuide ? "Practical Notes for the Application Review" : "Practical notes for the application review"} compact={isUtilityGuide || isSteamGuide} />
             <MobileDisclosure label="View related resources" className="pt-6 sm:pt-0">
               <div className="divide-y divide-metal-200 border-y border-metal-200 sm:mt-8">
                 {relatedResources.map((article) => (
@@ -378,7 +417,7 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
             </MobileDisclosure>
           </Container>
         </Section>
-      ) : null}
+      )) : null}
 
       <section className="border-t border-metal-200 bg-white py-10 sm:py-12">
         <Container>
@@ -399,7 +438,7 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
         </Container>
       </section>
 
-      {isChemicalGuide ? null : reviewCta}
+      {isChemicalGuide || isGasGuide ? null : reviewCta}
     </>
   );
 }

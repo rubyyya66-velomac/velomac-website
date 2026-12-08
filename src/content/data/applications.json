@@ -64,12 +64,12 @@
     ],
     "detailPage": {
       "metadata": {
-        "title": "Industrial Gas Flow Measurement Applications | Velomac",
-        "description": "Compare industrial gas flow measurement directions for compressed air, natural gas and process gases using actual line and operating conditions."
+        "title": "Industrial Gas Flow Measurement | Velomac",
+        "description": "Review gas composition, mass or volumetric flow, operating range, pressure, temperature and installation conditions before selecting an industrial gas flowmeter."
       },
       "eyebrow": "Gas Flow Application",
-      "h1": "Industrial Gas Flow Measurement Applications",
-      "introduction": "Gas composition, pressure, temperature, required output and whether mass or volumetric flow is needed all influence the meter direction.",
+      "h1": "Industrial Gas Flow Measurement",
+      "introduction": "Gas flowmeter selection starts with the measurement basis, gas composition and actual operating range, not pipe size alone.",
       "question": "Which flow measurement direction fits an industrial gas line?",
       "directAnswer": "First define the gas composition and whether mass or volumetric flow is required. Then compare thermal mass, gas turbine and vortex directions using the pressure, temperature, complete flow range and installation condition.",
       "measurementTitle": "Clarify the gas and required measurement basis",
