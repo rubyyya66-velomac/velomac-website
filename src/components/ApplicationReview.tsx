@@ -701,7 +701,24 @@ function ContactStep({ submissionState, isSteam = false, errorMessage = "" }: { 
         <Field label={isSteam ? "Company (required)" : "Company"}><input name="company" className={inputClass} required={isSteam} autoComplete="organization" /></Field>
         <Field label={isSteam ? "Country / Region (required)" : "Country / Region"}><input name="country-region" className={inputClass} required={isSteam} autoComplete="country-name" /></Field>
         <Field label={isSteam ? "Phone / WhatsApp (optional)" : "Phone / WhatsApp"}><input name="whatsapp-phone" className={inputClass} autoComplete="tel" /></Field>
-        <Field label="Additional notes"><textarea name="additional-notes" className={`${inputClass} min-h-24 resize-y`} /></Field>
+        {isSteam ? (
+          <div className="grid min-w-0 gap-2">
+            <Field label="Additional notes (optional)">
+              <textarea
+                name="additional-notes"
+                aria-describedby="steam-sizing-notes-help"
+                placeholder="e.g. Sch 40; max. pressure drop 15 kPa; DN100 to DN80 reducer upstream"
+                className={`${inputClass} min-h-24 resize-y`}
+              />
+            </Field>
+            <p id="steam-sizing-notes-help" className="text-xs leading-5 text-slate-600">
+              If known, include pipe schedule or inside diameter, allowable pressure drop with units,
+              and the sizes and locations of any existing reducers.
+            </p>
+          </div>
+        ) : (
+          <Field label="Additional notes"><textarea name="additional-notes" className={`${inputClass} min-h-24 resize-y`} /></Field>
+        )}
       </div>
       {isSteam ? <div className="mt-4"><Field label="Supporting document (optional)"><input name="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" className={`${inputClass} border-dashed text-sm`} aria-describedby="steam-attachment-help" /><span id="steam-attachment-help" className="text-xs font-normal leading-5 text-slate-500">One P&amp;ID, datasheet, process specification or installation drawing. PDF, JPG, PNG or WebP, up to 5 MB.</span></Field></div> : null}
       <button
