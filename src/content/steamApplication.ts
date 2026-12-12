@@ -1,5 +1,5 @@
 // Last meaningful content revision, not the build date.
-export const steamApplicationRevision = "2026-11-26";
+export const steamApplicationRevision = "2026-12-12";
 
 // The genuine product photo already displayed on this application page.
 export const steamApplicationShareImage = {

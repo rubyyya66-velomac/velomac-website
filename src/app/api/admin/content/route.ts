@@ -3,6 +3,7 @@ import { adminContentFiles } from "@/content/adminContentFiles";
 import { adminSessionCookieName, getAdminAuthFailure, verifyAdminSession } from "@/lib/adminAuth";
 import { AdminContentLoadError, readAdminContent, saveAdminContent } from "@/lib/adminContent";
 import type { AdminContentDiagnostics } from "@/lib/adminContent";
+import { normalizeArticleDates } from "@/lib/articleDates";
 import { sanitizeArticleCollection } from "@/lib/richTextSanitizer";
 import { getArticleRelationshipIssues } from "@/lib/articleRelationships";
 
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "File and content are required." }, { status: 400 });
     }
 
-    let existingArticles: unknown;
+    let content: unknown = body.content;
     if (body.file === "articles") {
       // Read the current editable catalogues so an admin addition does not have
       // to wait for the next deployment before it can be linked from an article.
@@ -74,13 +75,13 @@ export async function POST(request: Request) {
         readAdminContent("applications"),
         readAdminContent("articles")
       ]);
-      existingArticles = articleCatalog.content;
       let issues;
       try {
-        issues = getArticleRelationshipIssues(body.content, productCatalog.content, applicationCatalog.content);
+        content = normalizeArticleDates(body.content);
+        issues = getArticleRelationshipIssues(content, productCatalog.content, applicationCatalog.content);
       } catch (error) {
         return NextResponse.json(
-          { message: error instanceof Error ? error.message : "Article relationships could not be validated." },
+          { message: error instanceof Error ? error.message : "Article content could not be validated." },
           { status: 400 }
         );
       }
@@ -90,12 +91,8 @@ export async function POST(request: Request) {
           issues
         }, { status: 400 });
       }
+      content = sanitizeArticleCollection(content, articleCatalog.content);
     }
-
-    const content =
-      body.file === "articles"
-        ? sanitizeArticleCollection(body.content, existingArticles)
-        : body.content;
 
     const result = await saveAdminContent({
       key: body.file,

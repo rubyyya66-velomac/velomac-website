@@ -4,6 +4,16 @@ import path from "node:path";
 const baseUrl = (process.argv[2] || "http://localhost:3001").replace(/\/$/, "");
 const outputPath = process.argv[3] || "reports/geo-audit.json";
 const contentRoot = path.join(process.cwd(), "src/content/data");
+const canonicalOrigin = "https://www.velomacflowmeter.com";
+
+// The dedicated guides replace the generic question/answer content below.
+const applicationGuideChecks = {
+  "steam-measurement": ["steam-meter-sizing-title", "Does a DN100 Steam Pipe Always Need a DN100 Flowmeter?", "compare each meter's usable flow range"],
+  "gas-flow-measurement": ["gas-basis-title", "Choose How to Report Gas Flow", "Choose mass flow, actual volumetric flow or reference volumetric flow"],
+  "chemical-process-lines": ["chemical-selection-title", "What Should You Check Before Selecting a Chemical Flowmeter?", "Wetted parts, including liner and electrodes"],
+  "high-vibration-pipelines": ["vibration-problem-title", "Can Pipe Vibration Look Like Flow?", "may cause a vortex meter to display a false flow reading"],
+  "energy-loss-visibility": ["utility-boundary-title", "Define the Utility Boundary and Metering Point", "the main supply header, a distribution branch or an individual equipment line"]
+};
 
 const products = await readJson("products.json");
 const applications = await readJson("applications.json");
@@ -35,11 +45,18 @@ const routes = [...new Set([
 const pages = [];
 const problems = [];
 
+if (!sitemapResponse.ok || !sitemapUrls.length) addProblem("/sitemap.xml", `sitemap unavailable or empty (HTTP ${sitemapResponse.status})`);
+for (const url of sitemapUrls) {
+  const pathname = new URL(url).pathname;
+  if (new URL(url).href !== new URL(pathname, canonicalOrigin).href) addProblem("/sitemap.xml", `noncanonical sitemap URL: ${url}`);
+}
+
 for (const route of routes) {
   const response = await fetch(`${baseUrl}${route}`, {
     headers: { "User-Agent": "Velomac-GEO-Audit/1.0" }
   });
   const html = await response.text();
+  const visibleText = cleanText(html.replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, " "));
   const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((match) => cleanText(match[1]));
   const schemas = parseJsonLd(html, route);
   const schemaTypes = schemas.flatMap(schemaTypesFromValue);
@@ -49,10 +66,11 @@ for (const route of routes) {
     xRobotsTag: response.headers.get("x-robots-tag"),
     title: tagText(html, "title"),
     description: metaContent(html, "name", "description"),
+    robots: metaContent(html, "name", "robots"),
     canonical: linkHref(html, "canonical"),
     h1,
     schemaTypes,
-    serverRendered: h1.length === 1 && cleanText(html).length > 300,
+    serverRendered: h1.length === 1 && visibleText.length > 300,
     hasPublishedDate: route.startsWith("/resources/") ? /<time\b[^>]*dateTime=/.test(html) : null
   };
 
@@ -60,9 +78,14 @@ for (const route of routes) {
 
   if (page.status !== 200) addProblem(route, `HTTP ${page.status}`);
   if (page.xRobotsTag) addProblem(route, `unexpected X-Robots-Tag: ${page.xRobotsTag}`);
+  if (/\b(noindex|none)\b/i.test(page.robots || "")) addProblem(route, `unexpected robots meta: ${page.robots}`);
   if (!page.title) addProblem(route, "missing title");
   if (!page.description) addProblem(route, "missing description");
-  if (!page.canonical?.startsWith("https://www.velomacflowmeter.com")) addProblem(route, "invalid canonical");
+  const expectedCanonical = new URL(route, canonicalOrigin).href;
+  if (page.canonical !== expectedCanonical && !(route === "/" && page.canonical === canonicalOrigin)) {
+    addProblem(route, `expected canonical ${expectedCanonical}; found ${page.canonical || "none"}`);
+  }
+  if (sitemapResponse.ok && !sitemapRoutes.includes(route)) addProblem(route, "missing from sitemap");
   if (page.h1.length !== 1) addProblem(route, `${page.h1.length} H1 elements`);
   if (!page.serverRendered) addProblem(route, "main content is not present in server HTML");
   if (!page.schemaTypes.includes("Organization")) addProblem(route, "missing Organization schema");
@@ -79,13 +102,21 @@ for (const route of routes) {
   }
 
   const application = applications.find((item) => route === `/applications/${item.slug}`);
-  if (application && (!html.includes(application.detailPage.question) || !html.includes(application.detailPage.directAnswer))) {
+  const guide = application && applicationGuideChecks[application.slug];
+  if (guide) {
+    const [headingId, headingText, evidence] = guide;
+    const section = [...html.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/gi)]
+      .find(([, attrs]) => attributeValue(attrs, "aria-labelledby") === headingId);
+    if (!section || tagText(section[2], "h2") !== headingText || !cleanText(section[2]).includes(evidence)) {
+      addProblem(route, `dedicated guide heading or selection guidance missing: ${headingId}`);
+    }
+  } else if (application && (!visibleText.includes(cleanText(application.detailPage.question)) || !visibleText.includes(cleanText(application.detailPage.directAnswer)))) {
     addProblem(route, "application question or direct answer missing from server HTML");
   }
 
   const product = products.find((item) => route === `/products/${item.slug}`);
   const article = product && /^[aeiou]/i.test(product.name) ? "an" : "a";
-  if (product && !cleanText(html).includes(`What should be checked before selecting ${article} ${product.name}`)) {
+  if (product && !visibleText.includes(`What should be checked before selecting ${article} ${product.name}`)) {
     addProblem(route, "product selection question missing from server HTML");
   }
 }

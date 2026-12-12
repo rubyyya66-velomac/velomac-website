@@ -704,6 +704,8 @@ function ArticleManager({
     copy.title = copyTitle;
     copy.slug = uniqueSlug(slugify(copyTitle), slugs);
     copy.status = "draft";
+    copy.publishedDate = new Date().toISOString().slice(0, 10);
+    delete copy.modifiedDate;
     onChange([...articles, copy]);
     setSelectedIndex(articles.length);
   }
@@ -809,7 +811,17 @@ function ArticleManager({
                     <option value="draft">Draft</option>
                   </select>
                 </label>
-                <TextField label="Published Date" value={stringValue(selectedArticle.publishedDate)} onChange={(value) => updateArticle({ ...selectedArticle, publishedDate: value })} />
+                <TextField label="Published Date" type="date" value={stringValue(selectedArticle.publishedDate)} onChange={(value) => updateArticle({ ...selectedArticle, publishedDate: value })} />
+                <div className="grid gap-1.5">
+                  <TextField
+                    label="Last Updated (optional)"
+                    type="date"
+                    describedBy="article-updated-date-help"
+                    value={stringValue(selectedArticle.modifiedDate)}
+                    onChange={(value) => updateArticle({ ...selectedArticle, modifiedDate: value })}
+                  />
+                  <p id="article-updated-date-help" className="text-sm leading-5 text-slate-600">Use the actual revision date for substantial edits. Leave it unchanged for typos or formatting.</p>
+                </div>
               </div>
             </FieldGroup>
 
@@ -1309,11 +1321,15 @@ function TextField({
   label,
   value,
   placeholder,
+  type = "text",
+  describedBy,
   onChange
 }: {
   label: string;
   value: string;
   placeholder?: string;
+  type?: "text" | "date";
+  describedBy?: string;
   onChange: (value: string) => void;
 }) {
   return (
@@ -1321,7 +1337,8 @@ function TextField({
       <span>{label}</span>
       <input
         className="w-full rounded-[4px] border border-metal-200 bg-white px-3 py-3 text-sm text-navy-950"
-        type="text"
+        type={type}
+        aria-describedby={describedBy}
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}

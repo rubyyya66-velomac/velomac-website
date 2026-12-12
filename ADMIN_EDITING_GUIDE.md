@@ -75,9 +75,11 @@ These local test values are only for previewing the admin workflow on your compu
 2. Open the article item you want to edit.
 3. Update the article title, excerpt, summary, cover image and sections.
 4. For the article body, edit section headings and paragraph lines.
-5. Use `Generate Slug From Title` if you want the slug to follow the article title.
-6. Check the article preview panel.
-7. Click `Save Changes`.
+5. Keep the slug of an already published article so existing links still work.
+6. Set `Last Updated` to the actual date of a substantial revision. Leave it unchanged for small fixes. Do not change `Published Date` just to make the article look newer.
+7. Check the article preview panel and click `Save Changes`.
+
+The public article, its structured data and the sitemap use these dates. `Last Updated` is optional and cannot precede `Published Date` or be in the future.
 
 ## How To Add An Article
 

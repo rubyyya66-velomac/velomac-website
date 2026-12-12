@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import sanitizeHtml from "sanitize-html";
+import { steamApplicationRevision } from "../src/content/steamApplication.ts";
 
 const base = (process.argv[2] || "http://127.0.0.1:3021").replace(/\/$/, "");
 const mode = process.argv[3] || "local";
@@ -53,8 +54,9 @@ if (mode === "local") {
   assert.equal(report.page.title, "Steam Flow Meter Selection | Velomac");
   assert.equal(report.page.ogTitle, report.page.title); assert.equal(report.page.ogDescription, report.page.description);
   assert.ok(report.page.ogImage.endsWith("/images/products/vortex-flowmeter.jpg"));
-  assert.ok(report.sitemap.entry.includes("2026-11-26"));
+  assert.ok(report.sitemap.entry.includes(`<lastmod>${steamApplicationRevision}</lastmod>`));
   const page = graph.find((item) => item["@type"] === "WebPage"); assert.ok(page);
+  assert.equal(page.dateModified, steamApplicationRevision);
   assert.equal(page.url, canonical); assert.equal(page.breadcrumb["@id"], canonical + "#breadcrumb");
   assert.equal(page.isPartOf["@id"], "https://www.velomacflowmeter.com/#website");
   for (const text of ["Absolute Pressure", "kg/h = m³/h", "saturation temperature", "Wet steam:", "Steam Flow Meter Selection Conditions"]) assert.ok(mainOf(html).includes(text), text);
