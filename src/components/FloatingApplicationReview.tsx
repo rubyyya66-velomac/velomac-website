@@ -51,6 +51,7 @@ export function FloatingApplicationReview() {
   const [open, setOpen] = useState(false);
   const [reviewVisible, setReviewVisible] = useState(false);
   const [inlineEntryVisible, setInlineEntryVisible] = useState(false);
+  const [showroomVisible, setShowroomVisible] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const desktopTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
@@ -88,6 +89,18 @@ export function FloatingApplicationReview() {
       applicationContext
     });
   }, [applicationContext, hiddenRoute, pageType, pathname, productContext]);
+
+  useEffect(() => {
+    setShowroomVisible(false);
+    const showroom = document.querySelector("[data-floating-review-clear-zone]");
+    if (!showroom) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowroomVisible(entry.isIntersecting);
+      if (entry.isIntersecting) setOpen(false);
+    });
+    observer.observe(showroom);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     const reviewSection = document.getElementById("application-review");
@@ -145,7 +158,7 @@ export function FloatingApplicationReview() {
     (desktop ? desktopCloseRef : mobileCloseRef).current?.focus();
   }, [open]);
 
-  if (hiddenRoute || reviewVisible || inlineEntryVisible) return null;
+  if (hiddenRoute || reviewVisible || inlineEntryVisible || showroomVisible) return null;
 
   const tabLabel = submitted ? "Application Submitted" : "Application Review →";
 

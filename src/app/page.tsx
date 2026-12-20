@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { HomepageApplications } from "@/components/HomepageApplications";
 import { ApplicationReviewLink } from "@/components/ApplicationReviewLink";
 import { Container, Section, SectionHeader } from "@/components/Layout";
-import { ProductCard } from "@/components/ProductCard";
+import { HomepageProductExplorer } from "@/components/HomepageProductExplorer";
+import { HomepageApplications } from "@/components/HomepageApplications";
 import { CTASection } from "@/components/CTASection";
+import { FeaturedVortexSection } from "@/components/FeaturedVortexSection";
 import { HeroSection } from "@/components/HeroSection";
 import { StatsSection } from "@/components/StatsSection";
 import { TrustStrip } from "@/components/TrustStrip";
-import { featuredProducts, getProductBySlug } from "@/content/products";
 import { homepage } from "@/content/homepage";
 import { resources } from "@/content/resources";
 import { site } from "@/content/site";
 import { buildPageMetadata } from "@/lib/seo";
-import type { Product } from "@/types/content";
+import frame from "@/components/HomepageFrame.module.css";
 
 export const metadata: Metadata = buildPageMetadata({
   title: homepage.metadata.title,
@@ -25,67 +25,12 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function HomePage() {
-  const primaryProducts = homepage.productsPreview.featuredProductSlugs
-    .map((slug) => getProductBySlug(slug))
-    .filter((product): product is Product => Boolean(product));
-  const secondaryProducts = featuredProducts.filter(
-    (product) =>
-      !homepage.productsPreview.featuredProductSlugs.includes(product.slug) &&
-      product.category === "Level Instruments"
-  );
-  const homepageProducts = [...primaryProducts, ...secondaryProducts];
-
   return (
     <>
       <HeroSection />
       <TrustStrip />
 
-      <Section className="homepage-reveal border-y border-metal-200 bg-metal-50">
-        <Container>
-          <article className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 xl:gap-16">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-industrial-700">
-                {homepage.featuredVortex.eyebrow}
-              </p>
-              <h2 className="mt-4 max-w-3xl text-2xl font-semibold leading-[1.16] tracking-[-0.015em] text-navy-950 sm:text-[2.25rem] sm:leading-[1.1] sm:tracking-[-0.025em] lg:text-[2.35rem] xl:text-[2.65rem]">
-                {homepage.featuredVortex.title}
-              </h2>
-
-              <div className="mt-8 grid grid-cols-3 divide-x divide-metal-300 border-y border-metal-300">
-                {homepage.featuredVortex.facts.map((fact) => (
-                  <HomepageFeaturedFact key={fact.label} value={fact.value} label={fact.label} />
-                ))}
-              </div>
-
-              <p className="mt-7 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-                {homepage.featuredVortex.description}
-              </p>
-
-              <Link
-                href={homepage.featuredVortex.ctaHref}
-                className="focus-ring mt-8 inline-flex items-center gap-2 bg-navy-950 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-industrial-700"
-              >
-                {homepage.featuredVortex.ctaLabel}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-
-            <Link
-              href={homepage.featuredVortex.ctaHref}
-              aria-label={`${homepage.featuredVortex.ctaLabel}: ${homepage.featuredVortex.title}`}
-              className="focus-ring group relative min-h-[340px] sm:min-h-[420px] lg:min-h-[500px]"
-            >
-              <Image
-                src={homepage.featuredVortex.image.src}
-                alt={homepage.featuredVortex.image.alt}
-                fill
-                sizes="(min-width: 1024px) 46vw, 100vw"
-                className="object-contain transition duration-300 group-hover:scale-[1.025] lg:scale-[1.06] lg:group-hover:scale-[1.085]"
-              />
-            </Link>
-          </article>
-        </Container>
-      </Section>
+      <FeaturedVortexSection />
 
       <Section className="homepage-reveal bg-white">
         <Container className="grid gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
@@ -194,54 +139,9 @@ export default function HomePage() {
       </Section>
 
       <Section className="homepage-reveal border-y border-metal-100 bg-metal-50">
-        <Container>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeader
-              eyebrow={homepage.productsPreview.eyebrow}
-              title={homepage.productsPreview.title}
-              description={homepage.productsPreview.description}
-            />
-            <Link
-              href={homepage.productsPreview.buttonHref}
-              className="focus-ring inline-flex w-fit items-center gap-2 border border-navy-950 bg-navy-950 px-5 py-3 text-sm font-semibold text-white transition hover:border-industrial-600 hover:bg-industrial-700"
-            >
-              {homepage.productsPreview.buttonLabel}
-              <span aria-hidden="true">{">"}</span>
-            </Link>
-          </div>
-          <div className="mt-7 grid gap-5 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {homepageProducts.map((product) => (
-              <ProductCard
-                key={product.slug}
-                product={{
-                  ...product,
-                  shortDescription: homepage.productsPreview.cardSummaries[product.slug] || product.shortDescription
-                }}
-                variant="featured"
-                imageScale="large"
-              />
-            ))}
-          </div>
-          <nav
-            aria-label="Additional flowmeter product families"
-            className="mt-6 flex flex-col gap-3 border-y border-metal-200 py-4 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-700">
-              More flowmeter families
-            </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              {homepage.productsPreview.additionalProductLinks.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="focus-ring inline-flex items-center gap-2 text-sm font-semibold text-industrial-700 transition hover:text-navy-950"
-                >
-                  {item.label} <span aria-hidden="true">→</span>
-                </Link>
-              ))}
-            </div>
-          </nav>
-        </Container>
+        <div className={frame.frame}>
+          <HomepageProductExplorer />
+        </div>
       </Section>
 
       <HomepageApplications />
@@ -301,18 +201,5 @@ export default function HomePage() {
         surfaceClassName="velomac-blue-surface"
       />
     </>
-  );
-}
-
-function HomepageFeaturedFact({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="min-w-0 px-3 py-5 first:pl-0 last:pr-0 sm:px-5 sm:py-6">
-      <p className="whitespace-nowrap text-[1.75rem] font-semibold tracking-[-0.03em] text-industrial-700 sm:text-[2rem] lg:text-[2.15rem]">
-        {value}
-      </p>
-      <p className="mt-2 text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-slate-600 sm:text-[12px] sm:tracking-[0.1em]">
-        {label}
-      </p>
-    </div>
   );
 }
