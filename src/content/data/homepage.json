@@ -105,10 +105,48 @@
     ]
   },
   "applicationsPreview": {
-    "eyebrow": "Applications",
-    "title": "Application-Based Selection",
-    "description": "Start with the process condition, then match the meter type, materials and installation configuration.",
-    "cardCtaLabel": "Application notes"
+    "eyebrow": "Applications / By Process Condition",
+    "title": "Explore Applications Across Real Industrial Conditions.",
+    "description": "Explore measurement requirements shaped by steam, gas, liquids, chemical processes, vibration and utility networks.",
+    "cards": [
+      {
+        "slug": "steam-measurement",
+        "summary": "Steam state, pressure, temperature and flow range.",
+        "position": "45% 46%",
+        "imageAlt": "Flowmeter on an insulated steam line with vapor and process vessels in the background"
+      },
+      {
+        "slug": "gas-flow-measurement",
+        "summary": "Gas composition, measurement basis and operating range.",
+        "position": "59% 40%",
+        "imageAlt": "Meter and flanged outdoor gas piping beside a refinery walkway"
+      },
+      {
+        "slug": "conductive-liquid-measurement",
+        "summary": "Conductivity, full-pipe conditions and material compatibility.",
+        "position": "63% 42%",
+        "imageAlt": "Green water pipe with a flanged meter and a row of blue pumps"
+      },
+      {
+        "slug": "chemical-process-lines",
+        "summary": "Concentration, temperature and wetted-material selection.",
+        "position": "43% 47%",
+        "imageAlt": "Stainless steel pipework and vessels in a chemical process area"
+      },
+      {
+        "slug": "high-vibration-pipelines",
+        "summary": "Mechanical vibration and flow-signal interference.",
+        "position": "64% 39%",
+        "imageAlt": "Flanged pipeline and meter beside large blue industrial pump motors"
+      },
+      {
+        "slug": "energy-loss-visibility",
+        "summary": "Utility measurement points across industrial networks.",
+        "position": "47% 43%",
+        "imageSrc": "/images/applications/utility-distribution-pipelines.webp",
+        "imageAlt": "Outdoor utility header with a flanged measurement point and branches leading into a plant"
+      }
+    ]
   },
   "technology": {
     "eyebrow": "Engineering & Validation",

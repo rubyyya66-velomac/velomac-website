@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ApplicationCard } from "@/components/ApplicationCard";
+import { HomepageApplications } from "@/components/HomepageApplications";
 import { ApplicationReviewLink } from "@/components/ApplicationReviewLink";
 import { Container, Section, SectionHeader } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
@@ -9,7 +9,6 @@ import { CTASection } from "@/components/CTASection";
 import { HeroSection } from "@/components/HeroSection";
 import { StatsSection } from "@/components/StatsSection";
 import { TrustStrip } from "@/components/TrustStrip";
-import { applications } from "@/content/applications";
 import { featuredProducts, getProductBySlug } from "@/content/products";
 import { homepage } from "@/content/homepage";
 import { resources } from "@/content/resources";
@@ -35,8 +34,6 @@ export default function HomePage() {
       product.category === "Level Instruments"
   );
   const homepageProducts = [...primaryProducts, ...secondaryProducts];
-  const featuredApplications = applications.slice(0, 3);
-  const additionalApplications = applications.slice(3);
 
   return (
     <>
@@ -247,32 +244,7 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      <Section className="homepage-reveal bg-white">
-        <Container>
-          <SectionHeader
-            eyebrow={homepage.applicationsPreview.eyebrow}
-            title={homepage.applicationsPreview.title}
-            description={homepage.applicationsPreview.description}
-          />
-          <div className="mt-7 grid gap-4 sm:mt-10 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {featuredApplications.map((application) => (
-              <ApplicationCard key={application.slug} application={application} variant="featured" />
-            ))}
-          </div>
-          <nav aria-label="More application guides" className="mt-6 grid border-y border-metal-200 sm:grid-cols-3 sm:divide-x sm:divide-metal-200">
-            {additionalApplications.map((application) => (
-              <Link
-                key={application.slug}
-                href={`/applications/${application.slug}`}
-                className="focus-ring flex min-h-14 items-center justify-between gap-4 border-t border-metal-200 px-4 py-3 text-sm font-semibold text-navy-950 transition first:border-t-0 hover:bg-metal-50 hover:text-industrial-700 sm:border-t-0"
-              >
-                {application.title}
-                <span aria-hidden="true">→</span>
-              </Link>
-            ))}
-          </nav>
-        </Container>
-      </Section>
+      <HomepageApplications />
 
       <StatsSection
         eyebrow={homepage.whyVelomac.eyebrow}
