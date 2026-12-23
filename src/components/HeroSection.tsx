@@ -55,7 +55,7 @@ export function HeroSection() {
 
         <nav aria-label="Measurement applications" className={styles.applications}>
           {hero.applicationChips.map(({ href, label }) => (
-            <Link key={href} href={href} className="focus-ring">{label}</Link>
+            <Link key={href} href={href} prefetch={false} className="focus-ring">{label}</Link>
           ))}
         </nav>
       </div>

@@ -5,6 +5,7 @@ import { ApplicationReviewLink } from "@/components/ApplicationReviewLink";
 import { applications } from "@/content/applications";
 import { products } from "@/content/products";
 import { resourceCategories } from "@/content/resources";
+import { getResourceCategoryByLabel } from "@/content/resourceCategories";
 import { site } from "@/content/site";
 
 export function Footer() {
@@ -45,11 +46,14 @@ export function Footer() {
             ))}
           </FooterColumn>
           <FooterColumn title={site.footer.columns.resources}>
-            {resourceCategories.slice(0, 4).map((category) => (
-              <FooterLink key={category} href="/resources">
-                {category}
-              </FooterLink>
-            ))}
+            {resourceCategories.slice(0, 4).map((category) => {
+              const topic = getResourceCategoryByLabel(category);
+              return (
+                <FooterLink key={category} href={topic ? `/resources?category=${topic.slug}` : "/resources"}>
+                  {category}
+                </FooterLink>
+              );
+            })}
           </FooterColumn>
           <FooterColumn title={site.footer.columns.contact}>
             <p className="text-[15px] leading-7 text-slate-600">Location: {site.location}</p>

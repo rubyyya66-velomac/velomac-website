@@ -37,6 +37,7 @@ export function HeaderNav({ navItems }: { navItems: NavItem[] }) {
   const [technologyHover, setTechnologyHover] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileButtonRef = useRef<HTMLButtonElement>(null);
   const productsRef = useRef<HTMLDivElement>(null);
   const productsButtonRef = useRef<HTMLButtonElement>(null);
   const applicationsRef = useRef<HTMLDivElement>(null);
@@ -73,6 +74,12 @@ export function HeaderNav({ navItems }: { navItems: NavItem[] }) {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+
+      if (mobileOpen && !productsMenuVisible && !applicationsMenuVisible && !technologyMenuVisible && !aboutOpen) {
+        setMobileOpen(false);
+        mobileButtonRef.current?.focus();
+        return;
+      }
 
       if (productsMenuVisible) {
         setProductsOpen(false);
@@ -127,6 +134,7 @@ export function HeaderNav({ navItems }: { navItems: NavItem[] }) {
   return (
     <div className="w-full xl:w-auto">
       <button
+        ref={mobileButtonRef}
         type="button"
         className="focus-ring flex min-h-11 w-full items-center justify-between border-y border-metal-200 py-2.5 text-sm font-semibold text-navy-950 xl:hidden"
         aria-expanded={mobileOpen}

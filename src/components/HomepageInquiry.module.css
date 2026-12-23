@@ -1,0 +1,247 @@
+.section {
+  scroll-margin-top: 116px;
+  padding: 50px 0 42px;
+  color: white;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #c5e6ff;
+}
+
+.section h2 {
+  margin: 10px 0 12px;
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.intro {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #ecf6ff;
+}
+
+.paths {
+  --branch-height: 38px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: calc(16px + var(--branch-height)) 0 18px;
+}
+
+.path {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: 22px 24px 20px;
+  transition: background-color 220ms;
+}
+
+.path + .path::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12%;
+  height: 76%;
+  border-left: 1px solid rgb(255 255 255 / 24%);
+}
+
+.path h3 {
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.path p {
+  max-width: 42ch;
+  text-wrap: balance;
+  margin: 10px 0 20px;
+  color: #e1f1ff;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 258px);
+  min-height: 48px;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid white;
+  border-radius: 3px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.action svg {
+  flex-shrink: 0;
+  transition: transform 220ms;
+}
+
+.path:first-child .action {
+  background: white;
+  color: #084f94;
+}
+
+/* Each link owns one half of the shared flow line. */
+.branch {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  width: 50%;
+  height: var(--branch-height);
+  color: #91d7ff;
+  opacity: .65;
+  pointer-events: none;
+  transition: opacity 220ms;
+}
+
+.path + .path .branch {
+  left: 0;
+  transform: scaleX(-1);
+}
+
+.branch svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 1.4px;
+}
+
+.branch::before, .branch::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.branch::before {
+  width: 8px;
+  height: 8px;
+  left: -4px;
+  bottom: -4px;
+  border-radius: 50%;
+}
+
+.branch::after {
+  width: 88%;
+  right: 6%;
+  top: calc(45% - 1px);
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 240ms ease-out;
+}
+
+.path:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 6%);
+}
+
+.path:is(:hover, :focus-visible) .branch {
+  color: #b4f1ff;
+  opacity: 1;
+}
+
+.path:is(:hover, :focus-visible) .branch::after {
+  transform: scaleX(1);
+  transition-duration: 380ms;
+}
+
+.path:is(:hover, :focus-visible) .action svg {
+  transform: translateX(4px);
+}
+
+.section :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.contact, .address {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact {
+  gap: 8px;
+  font-size: 15px;
+  color: #dbeeff;
+  border-top: 1px solid rgb(255 255 255 / 24%);
+  padding-top: 16px;
+}
+
+.address {
+  position: relative;
+  color: white;
+  gap: 4px;
+}
+
+.address a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  user-select: all;
+  font-weight: 600;
+}
+
+.address button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 3px;
+}
+
+.address button:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.feedback {
+  position: absolute;
+  top: 100%;
+  width: min(320px, 86vw);
+  font-size: 13px;
+  line-height: 18px;
+  color: #e0f5ff;
+}
+
+@media (min-width: 720px) {
+  @supports (grid-template-rows: subgrid) {
+    .paths { grid-template-rows: auto auto auto }
+    .path { grid-row: 1 / 4; grid-template-rows: subgrid }
+  }
+}
+
+@media (max-width: 959px) {
+  .section h2 { font-size: 34px }
+  .path { padding-inline: 14px }
+  .path h3 { font-size: 21px }
+  .intro { font-size: 16px }
+}
+
+@media (max-width: 719px) {
+  .section { padding: 36px 0 46px }
+  .section h2 { font-size: 29px }
+  .eyebrow { font-size: 12px }
+  .paths { display: block; margin: 22px 0 0 }
+  .branch, .path + .path::before { display: none }
+  .path { padding: 20px 0; border-top: 1px solid rgb(255 255 255 / 24%) }
+  .path p { margin: 8px 0 15px; font-size: 15px }
+  .action { width: min(100%, 320px); font-size: 15px }
+  .contact { flex-direction: column; gap: 0 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path, .branch, .action svg, .branch::after { transition: none }
+  .path:is(:hover, :focus-visible) .action svg { transform: none }
+  .branch::after { display: none }
+}

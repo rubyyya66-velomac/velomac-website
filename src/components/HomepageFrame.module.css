@@ -1,29 +1,14 @@
 .frame {
-  width: min(100%, 1360px);
+  width: 100%;
+  max-width: var(--homepage-width);
   margin-inline: auto;
-  padding-inline: 20px;
+  padding-inline: var(--homepage-gutter);
 }
 
-@media (max-width: 359px) {
-  .frame {
-    padding-inline: 16px;
-  }
+.band {
+  padding-block: min(56px, var(--editable-section-spacing-desktop));
 }
 
-@media (min-width: 640px) {
-  .frame {
-    padding-inline: 32px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .frame {
-    padding-inline: 48px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .frame {
-    padding-inline: 56px;
-  }
+@media (max-width: 767px) {
+  .band { padding-block: var(--editable-section-spacing-mobile) }
 }

@@ -4,8 +4,6 @@
   overflow: clip;
   background: #f0f4f6;
   border-bottom: 1px solid #d4e0e8;
-  /* The existing trust strip overlaps the preceding section by 32px. */
-  padding-bottom: 32px;
   color: #101e2e;
 }
 
@@ -201,6 +199,10 @@
   .stage {
     height: 252px;
   }
+}
+
+@media (max-width: 385px) {
+  .actions a { flex: 1; padding-inline: 4px; font-size: 13px; gap: 4px }
 }
 
 @media (min-width: 640px) {

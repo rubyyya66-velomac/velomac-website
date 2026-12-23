@@ -4,7 +4,7 @@
     "description": "Manufacturer-direct industrial flow meters for steam, gas, liquid, water and chemical applications, with in-house calibration and site-condition-based selection support."
   },
   "hero": {
-    "label": "Industrial Flow Measurement",
+    "label": "Velomac Flow Meter Manufacturer",
     "headline": "Industrial Flow Measurement for Real Process Conditions",
     "subheadline": "Steam, gas and liquid flow measurement matched to media, flow range and site conditions.",
     "image": {
@@ -62,8 +62,8 @@
     "detailLabel": "Site details that shape meter selection",
     "detailHref": "/application-review",
     "image": {
-      "src": "/images/applications/high-vibration-pipelines.png",
-      "alt": "Industrial pipeline condition used for flowmeter selection"
+      "src": "/images/applications/quote-support.png",
+      "alt": "Flanged instrument installed between insulated process pipes in a confined space"
     },
     "inputs": [
       "Media compatibility",
@@ -75,10 +75,10 @@
     ]
   },
   "productsPreview": {
-    "eyebrow": "Products",
-    "title": "Flowmeters and Level Instruments",
+    "eyebrow": "Velomac / Product Collection",
+    "title": "Explore Our Measurement Technologies.",
     "description": "Core product families for steam, gas, liquid, chemical and water applications.",
-    "buttonLabel": "View all products",
+    "buttonLabel": "Explore All Products",
     "buttonHref": "/products",
     "featuredProductSlugs": [
       "vortex-flowmeter",
@@ -157,10 +157,10 @@
       "alt": "Velomac gas and liquid flow calibration systems in two facility views"
     },
     "capabilities": [
-      { "number": "01", "title": "Sensor & Product Development", "description": "Sensing for demanding conditions." },
-      { "number": "02", "title": "Flow Calibration Systems", "description": "Gas and liquid calibration capability." },
-      { "number": "03", "title": "Testing & Verification", "description": "Controlled meter and signal testing." },
-      { "number": "04", "title": "Application Upgrade Projects", "description": "Engineering for real process conditions." }
+      { "number": "01", "title": "Sensor & Product Development", "description": "Sensor and instrument development for demanding process conditions.", "href": "/technology/sensor-product-development" },
+      { "number": "02", "title": "Flow Calibration Systems", "description": "Gas, master-meter liquid and gravimetric calibration.", "href": "/technology/flow-calibration-systems" },
+      { "number": "03", "title": "Testing & Verification", "description": "Controlled vibration testing and flow-signal evaluation.", "href": "/technology/testing-calibration-systems" },
+      { "number": "04", "title": "Application Upgrade Projects", "description": "Measurement upgrades based on existing site conditions.", "href": "/technology/application-upgrade-projects" }
     ],
     "ctaLabel": "Explore Technology",
     "ctaHref": "/technology"
@@ -189,7 +189,7 @@
     "notes": [
       {
         "title": "In-House Calibration",
-        "text": "Meters are checked before shipment to support stable field measurement."
+        "text": "Liquid flow calibration uses master meters or a gravimetric system."
       },
       {
         "title": "Factory-Close Configuration",
@@ -201,19 +201,69 @@
       }
     ]
   },
+  "manufacturing": {
+    "eyebrow": "Manufacturing & Engineering",
+    "title": "Inside Velomac.",
+    "description": "From machining and welding to assembly and in-house flow calibration.",
+    "defaultProcess": "assembly",
+    "figuresHeading": "Manufacturing at a glance",
+    "reviewLabel": "Discuss your process conditions",
+    "processes": [
+      {
+        "id": "machining",
+        "label": "Machining",
+        "caption": "A technician at a CNC station, with machined flanges from the workshop shown in detail.",
+        "primary": { "src": "/images/manufacturing/machining-workshop.webp", "alt": "Technician operating a CNC machine beside bins of metal parts", "position": "54% 48%" },
+        "detail": { "src": "/images/manufacturing/machined-flanges.webp", "alt": "Rows of machined metal flanges showing bolt holes and finished faces", "position": "50% 51%" }
+      },
+      {
+        "id": "welding",
+        "label": "Welding",
+        "caption": "A robotic torch welding a metal assembly; the detail shows the torch at the joint.",
+        "primary": { "src": "/images/manufacturing/robotic-welding.webp", "alt": "Robotic welding arm beside a clamped metal assembly in the workshop", "position": "50% 47%" },
+        "detail": { "src": "/images/manufacturing/welding-joint.webp", "alt": "", "position": "54% 42%" }
+      },
+      {
+        "id": "assembly",
+        "label": "Assembly",
+        "caption": "Rows of electromagnetic flowmeters during production, with a closer look at the meter body and transmitter leads.",
+        "primary": { "src": "/images/manufacturing/flowmeter-assembly.webp", "alt": "Rows of flanged electromagnetic flowmeters and blue transmitters on the factory floor", "position": "42% 52%" },
+        "detail": { "src": "/images/manufacturing/flowmeter-assembly-detail.webp", "alt": "Close view of a flanged electromagnetic flowmeter body with transmitter leads", "position": "55% 54%" }
+      },
+      {
+        "id": "calibration",
+        "label": "Calibration",
+        "caption": "The liquid flow calibration hall and a closer view of pipework on the calibration bench.",
+        "primary": { "src": "/images/manufacturing/liquid-calibration-hall.webp", "alt": "Parallel calibration lines running across the Velomac liquid flow calibration hall", "position": "65% 56%" },
+        "detail": { "src": "/images/manufacturing/liquid-calibration-detail.webp", "alt": "Blue flanged fitting and steel pipework at the liquid calibration bench", "position": "46% 62%" }
+      }
+    ]
+  },
   "resourcesPreview": {
-    "eyebrow": "Resources",
-    "title": "Selection Notes for Industrial Buyers",
-    "description": "Article topics for selection and quotation work.",
-    "buttonLabel": "View resources",
+    "eyebrow": "Resources / Buyer Tools",
+    "title": "Flowmeter Resources for Buyers & Engineers",
+    "description": "Prepare specifications, compare quotations and review technical details before ordering.",
+    "featuredArticles": [
+      { "slug": "flowmeter-quote-site-details", "label": "Before quotation", "category": "Flowmeter Selection" },
+      { "slug": "retrofit-flowmeter-pipe-photos", "label": "Installation", "category": "Installation Notes" },
+      { "slug": "flowmeter-calibration-record-verification", "label": "Quality verification", "category": "Calibration" }
+    ],
+    "buttonLabel": "Explore All Resources",
     "buttonHref": "/resources"
   },
   "bottomCta": {
-    "title": "Send Site Details. Get a Better Recommendation.",
-    "text": "Share the fluid, pipe size, flow range, pressure, temperature and application background. Velomac will review the conditions and suggest the next step.",
+    "eyebrow": "Flowmeter Selection & Quotation",
+    "title": "What Do You Have So Far?",
+    "text": "Start with a specification, an existing meter or your operating conditions.",
+    "quoteHeading": "I Have a Specification",
+    "quoteDescription": "Share your RFQ, datasheet, model number or existing meter photo.",
     "buttonLabel": "Request a Quote",
     "buttonHref": "/contact",
-    "detailChips": ["Media", "Pipe size", "Flow range", "Pressure / temperature", "Installation photo", "Process vibration"],
+    "reviewHeading": "I Need Help Selecting a Meter",
+    "reviewDescription": "Start with the medium, flow range, pressure, temperature and pipe size.",
+    "reviewButtonLabel": "Start Application Review",
+    "reviewButtonHref": "/application-review",
+    "emailPrompt": "Prefer to email us?",
     "image": {
       "src": "/images/applications/quote-support.png",
       "alt": "Industrial process line used as quotation support context"

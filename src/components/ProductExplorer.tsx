@@ -28,7 +28,11 @@ function scrollBehavior(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 }
 
-export function ProductExplorer({ products, catalogHref, additionalLinks }: {
+export function ProductExplorer({ products, catalogHref, additionalLinks, heading, eyebrow, intro, catalogLabel }: {
+  heading: string;
+  eyebrow: string;
+  intro: string;
+  catalogLabel: string;
   products: ExplorerProduct[];
   catalogHref: string;
   additionalLinks: ProductLink[];
@@ -117,12 +121,12 @@ export function ProductExplorer({ products, catalogHref, additionalLinks }: {
     <section id="product-explorer" className={styles.explorer} aria-labelledby="product-explorer-title" data-floating-review-clear-zone>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Velomac / Product Collection</p>
-          <h2 id="product-explorer-title">Explore Our Measurement Technologies.</h2>
-          <p className={styles.intro}>Explore flowmeters and level instruments across different measurement technologies and process conditions.</p>
+          <p className={styles.eyebrow}>{eyebrow}</p>
+          <h2 id="product-explorer-title">{heading}</h2>
+          <p className={styles.intro}>{intro}</p>
         </div>
         <Link href={catalogHref} className={`focus-ring ${styles.link} ${styles.catalog}`}>
-          Explore All Products <ArrowRight size={17} aria-hidden="true" />
+          {catalogLabel} <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </header>
 

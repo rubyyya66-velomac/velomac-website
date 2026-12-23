@@ -99,6 +99,64 @@ a {
     #ffffff;
 }
 
+/* Scope the shared outer frame to the homepage, including its header and footer. */
+body:has(#homepage-hero) {
+  --homepage-width: 1360px;
+  --homepage-gutter: 20px;
+}
+@media (max-width: 359px) {
+  body:has(#homepage-hero) { --homepage-gutter: 16px }
+}
+@media (min-width: 640px) {
+  body:has(#homepage-hero) { --homepage-gutter: 32px }
+}
+@media (min-width: 1024px) {
+  body:has(#homepage-hero) { --homepage-gutter: 48px }
+}
+@media (min-width: 1280px) {
+  body:has(#homepage-hero) { --homepage-gutter: 56px }
+}
+body:has(#homepage-hero) > header > div:first-child > div,
+body:has(#homepage-hero) > header > div:last-child,
+body:has(#homepage-hero) > footer > div {
+  max-width: var(--homepage-width);
+  padding-inline: var(--homepage-gutter);
+}
+body:has(#homepage-hero) main :is(a,button,input,label,section) {
+  scroll-margin-top: 156px;
+}
+@media (max-width: 1279px) {
+  body:has(#homepage-hero):has([aria-controls="mobile-main-navigation"][aria-expanded="true"]) > button[aria-controls^="floating-application-review-panel"] {
+    display: none;
+  }
+  body:has(#homepage-hero) #mobile-main-navigation {
+    max-height: calc(100dvh - 168px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 639px) {
+  body:has(#homepage-hero) > footer > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    row-gap: 24px;
+    padding-block: 32px;
+  }
+  body:has(#homepage-hero) > footer > div > div { grid-column: 1 / -1 }
+  body:has(#homepage-hero) > footer nav > div > div { gap: 4px; margin-top: 8px }
+  body:has(#homepage-hero) > footer nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(#homepage-hero) { scroll-behavior: auto }
+  body:has(#homepage-hero) :is(a,button,nav,aside,span) { transition: none }
+}
+
 .homepage-hero {
   background:
     linear-gradient(135deg, #061426 0%, #081d32 48%, #111827 100%);

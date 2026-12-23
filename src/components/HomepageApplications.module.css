@@ -85,7 +85,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, rgb(10 25 34 / 28%) 0%, transparent 30%, rgb(10 25 34 / 63%) 64%, rgb(8 21 31 / 92%) 100%);
+  background: linear-gradient(180deg, rgb(10 25 34 / 28%) 0%, transparent 24%, rgb(10 25 34 / 68%) 51%, rgb(8 21 31 / 94%) 100%);
   content: "";
 }
 

@@ -113,6 +113,10 @@ export function HomepageProductExplorer() {
 
   return (
     <ProductExplorer
+      heading={homepage.productsPreview.title}
+      eyebrow={homepage.productsPreview.eyebrow}
+      intro={homepage.productsPreview.description}
+      catalogLabel={homepage.productsPreview.buttonLabel}
       products={catalog}
       catalogHref={homepage.productsPreview.buttonHref}
       additionalLinks={configuredLinks}

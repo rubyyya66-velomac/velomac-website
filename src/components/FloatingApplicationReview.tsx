@@ -110,6 +110,9 @@ export function FloatingApplicationReview() {
       )
     );
     const visibleEntries = new Set<Element>();
+    if (pathname === "/") {
+      document.querySelectorAll<HTMLElement>("#homepage-applications, footer").forEach((el) => inlineEntries.push(el));
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -126,7 +129,7 @@ export function FloatingApplicationReview() {
         setInlineEntryVisible(hasVisibleEntry);
         if (entries.some((entry) => entry.isIntersecting)) setOpen(false);
       },
-      { threshold: 0.18, rootMargin: "-64px 0px 0px" }
+      { threshold: pathname === "/" ? 0 : 0.18, rootMargin: "-64px 0px 0px" }
     );
 
     if (reviewSection) observer.observe(reviewSection);

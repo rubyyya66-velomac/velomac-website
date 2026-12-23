@@ -4,34 +4,27 @@ import { useEffect, useState } from "react";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export function CopyEmailButton({ email }: { email: string }) {
-  const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!copied) {
+    if (!message) {
       return;
     }
 
-    const timeout = window.setTimeout(() => setCopied(false), 1800);
+    const timeout = window.setTimeout(() => setMessage(""), 2400);
 
     return () => window.clearTimeout(timeout);
-  }, [copied]);
+  }, [message]);
 
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(email);
     } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = email;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
+      setMessage("Select the address and copy it manually.");
+      return;
     }
 
-    setCopied(true);
+    setMessage("Email copied");
     trackAnalyticsEvent("contact_link_click", {
       contact_channel: "email_copy",
       page_path: window.location.pathname
@@ -42,18 +35,18 @@ export function CopyEmailButton({ email }: { email: string }) {
     <span className="relative inline-flex">
       <button
         type="button"
-        className="focus-ring rounded-sm text-left transition hover:text-industrial-700"
+        className="focus-ring select-text rounded-sm text-left transition hover:text-industrial-700"
         onClick={copyEmail}
         aria-label={`Copy email address ${email}`}
       >
         Email: {email}
       </button>
-      {copied ? (
+      {message ? (
         <span
           className="absolute right-0 top-full mt-2 whitespace-nowrap rounded-[4px] bg-navy-950 px-3 py-1.5 text-xs font-semibold text-white shadow-soft"
           role="status"
         >
-          Email copied
+          {message}
         </span>
       ) : null}
     </span>

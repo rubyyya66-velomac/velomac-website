@@ -48,26 +48,34 @@ export function FeaturedVortexSection() {
             <div className={styles.chapters}>
               <section className={styles.chapter} data-stage="product" aria-labelledby="vortex-reveal-heading">
                 <h3 id="vortex-reveal-heading">Beyond the Vibration.</h3>
-                <p>{vortex.description}</p>
+                <div>
+                  <p>{vortex.description}</p>
+                </div>
               </section>
               <section className={styles.chapter} data-stage="vibration" aria-labelledby="vortex-vibration-heading">
                 <h3 id="vortex-vibration-heading">Built for Challenging Pipelines.</h3>
-                <p>Adaptive filtering and digital signal analysis help distinguish the vortex signal from pipe vibration.</p>
-                <p className={styles.note}>Conceptual vibration illustration, not test data.</p>
+                <div>
+                  <p>Adaptive filtering and digital signal analysis help distinguish the vortex signal from pipe vibration.</p>
+                  <p className={styles.note}>Conceptual vibration illustration, not test data.</p>
+                </div>
               </section>
               <section className={styles.chapter} data-stage="sensor" aria-labelledby="vortex-sensor-heading">
                 <h3 id="vortex-sensor-heading">Designed for Serviceability.</h3>
-                <p>On compatible configurations, the removable non-wetted core can be serviced without removing the meter body.</p>
-                <p className={styles.note}>Confirm the approved isolation and service procedure. Do not assume replacement is possible on a live, hot or pressurized line.</p>
-                <Link href={sensorHref} className={`focus-ring ${styles.textLink} ${styles.sensorLink}`}>
-                  View sensor technology <ArrowRight size={15} aria-hidden="true" />
-                </Link>
+                <div>
+                  <p>On compatible models, the non-wetted core can be serviced with the meter body in place.</p>
+                  <p className={styles.note}>Follow approved isolation procedures. Do not assume live, hot or pressurized service is safe.</p>
+                  <Link href={sensorHref} className={`focus-ring ${styles.textLink} ${styles.sensorLink}`}>
+                    View sensor technology <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </div>
               </section>
               <section className={styles.chapter} data-stage="range" aria-labelledby="vortex-range-heading">
                 <h3 id="vortex-range-heading">Define Your Operating Range.</h3>
-                <p className={styles.range}>Up to <strong>{vortexConfiguration.flowEnvelope.value}</strong> turndown</p>
-                <p className={styles.note}>Available on selected configurations.</p>
-                <p>Define the minimum, normal and maximum operating flow before selecting a flowmeter.</p>
+                <div>
+                  <p className={styles.range}>Up to <strong>{vortexConfiguration.flowEnvelope.value}</strong> turndown</p>
+                  <p className={styles.note}>Available on selected configurations.</p>
+                  <p>Define the minimum, normal and maximum operating flow before selecting a flowmeter.</p>
+                </div>
               </section>
             </div>
             <div className={styles.actions}>
@@ -98,7 +106,7 @@ export function FeaturedVortexSection() {
                   alt={vortex.image.alt}
                   fill
                   loading="lazy"
-                  sizes="(min-width: 1024px) 470px, (min-width: 768px) 41vw, (min-width: 600px) 380px, 78vw"
+                  sizes="(min-width: 1280px) 470px, (min-width: 768px) 41vw, (min-width: 640px) 320px, 70vw"
                   className={styles.meterImage}
                 />
               </div>
