@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClipboardCheck, X } from "lucide-react";
+import { thermalDualOutput } from "@/content/thermalDualOutput";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 
 type ProductContext = {
@@ -26,6 +27,7 @@ const flowmeterProducts: Record<string, ProductContext> = {
   "/products/liquid-turbine-flowmeter": { name: "Liquid Turbine Flowmeter", slug: "liquid-turbine-flowmeter", category: "Flowmeters" },
   "/products/gas-turbine-flowmeter": { name: "Gas Turbine Flowmeter", slug: "gas-turbine-flowmeter", category: "Flowmeters" },
   "/products/thermal-mass-flowmeter": { name: "Thermal Mass Flowmeter", slug: "thermal-mass-flowmeter", category: "Flowmeters" },
+  [thermalDualOutput.path]: { name: thermalDualOutput.name, slug: thermalDualOutput.slug, category: "Flowmeters" },
   "/products/v-cone-flowmeter": { name: "V-Cone Flowmeter", slug: "v-cone-flowmeter", category: "Flowmeters" },
   "/products/swirl-flowmeter": { name: "Swirl Flowmeter", slug: "swirl-flowmeter", category: "Flowmeters" },
   "/products/balanced-differential-pressure-flowmeter": { name: "Balanced Differential Pressure Flowmeter", slug: "balanced-differential-pressure-flowmeter", category: "Flowmeters" },

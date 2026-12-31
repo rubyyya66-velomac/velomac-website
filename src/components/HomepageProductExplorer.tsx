@@ -1,8 +1,9 @@
 import { homepage } from "@/content/homepage";
 import { products } from "@/content/products";
+import { thermalDualOutput } from "@/content/thermalDualOutput";
 import { ProductExplorer, type ExplorerProduct } from "./ProductExplorer";
 
-type Presentation = Pick<ExplorerProduct, "label" | "technology" | "selection" | "finish" | "proportions"> & {
+type Presentation = Pick<ExplorerProduct, "label" | "technology" | "selection" | "finish" | "proportions" | "featured" | "isNew" | "dualOutput"> & {
   image?: ExplorerProduct["image"];
 };
 
@@ -27,12 +28,16 @@ const presentation: Record<string, Presentation> = {
   },
   "thermal-mass-flowmeter": {
     label: "Thermal Mass", technology: "Direct gas mass flow",
+    featured: true,
+    isNew: true,
+    dualOutput: {
+      description: "Optional dual 4–20 mA outputs for gas flow and temperature.",
+      href: thermalDualOutput.path,
+      label: "Explore the Configuration"
+    },
     selection: "Confirm gas composition and compare inline and insertion configurations.",
     finish: "cyan", proportions: "slim",
-    image: {
-      src: "/images/products/showroom/insertion-thermal-mass-flowmeter.webp",
-      alt: "Velomac insertion thermal mass flowmeter with a long steel probe and green display housing"
-    }
+    image: thermalDualOutput.image
   },
   "liquid-turbine-flowmeter": {
     label: "Liquid Turbine", technology: "Turbine measurement",
@@ -93,6 +98,9 @@ export function HomepageProductExplorer() {
     return {
       id: product.slug,
       name: product.name,
+      featured: display?.featured,
+      isNew: display?.isNew,
+      dualOutput: display?.dualOutput,
       label: display?.label ?? product.name,
       technology: display?.technology ?? product.category,
       description: homepage.productsPreview.cardSummaries[product.slug] || product.shortDescription,

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { products } from "@/content/products";
+import { thermalDualOutput } from "@/content/thermalDualOutput";
 import { applications } from "@/content/applications";
 import { resources } from "@/content/resources";
 import { technologyArticles, technologyCategories } from "@/content/technology";
@@ -14,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, "2026-11-05");
   const staticPages = ["", "/products", "/applications", "/application-review", "/technology", "/resources", "/about", "/quality-innovation", "/contact"];
   const productPages = products.map((product) => `/products/${product.slug}`);
-  const featuredProductPages = ["/products/vortex-flowmeter/wide-turndown-anti-vibration"];
+  const featuredProductPages = ["/products/vortex-flowmeter/wide-turndown-anti-vibration", thermalDualOutput.path];
   const applicationPages = applications.map((application) => `/applications/${application.slug}`);
   const technologyCategoryPages = technologyCategories.map((category) => `/technology/${category.slug}`);
   const technologyPages = technologyArticles.map((article) => `/technology/${article.slug}`);

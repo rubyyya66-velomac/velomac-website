@@ -1,5 +1,5 @@
 .section {
-  padding-block: 46px 54px;
+  padding-block: 16px 54px;
   scroll-margin-top: 155px;
   color: #172e41;
   background: #fff;
@@ -205,7 +205,7 @@
 
 @media (min-width: 768px) {
   .section {
-    padding-block: 54px 62px;
+    padding-block: 28px 62px;
   }
 
   .header {

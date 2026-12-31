@@ -20,6 +20,9 @@ export type ExplorerProduct = {
   image: { src: string; alt: string };
   href: string;
   related?: ProductLink;
+  featured?: boolean;
+  isNew?: boolean;
+  dualOutput?: ProductLink & { description: string };
 };
 
 const number = (value: number) => String(value).padStart(2, "0");
@@ -38,9 +41,11 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
   additionalLinks: ProductLink[];
 }) {
   const [enhanced, setEnhanced] = useState(false);
-  const [selected, setSelected] = useState(0);
-  const [focused, setFocused] = useState(0);
-  const [requested, setRequested] = useState(() => new Set([0]));
+  const initial = Math.max(0, products.findIndex((product) => product.featured));
+  const [selected, setSelected] = useState(initial);
+  const [focused, setFocused] = useState(initial);
+  const [requested, setRequested] = useState(() => new Set([initial]));
+  const [replay, setReplay] = useState(0);
   const [edge, setEdge] = useState({ start: true, end: false });
   const railRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -57,29 +62,39 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
       setEdge((previous) => previous.start === start && previous.end === end ? previous : { start, end });
     }
 
-    const resize = new ResizeObserver(sync);
+    function revealActive() {
+      const activeIndex = tabRefs.current.findIndex((tab) => tab?.dataset.active === "true");
+      reveal(activeIndex, "instant");
+      sync();
+    }
+    const resize = new ResizeObserver(revealActive);
     resize.observe(rail);
     rail.addEventListener("scroll", sync, { passive: true });
-    sync();
+    revealActive();
     return () => {
       resize.disconnect();
       rail.removeEventListener("scroll", sync);
     };
   }, []);
 
-  function reveal(index: number) {
+  function reveal(index: number, behavior = scrollBehavior()) {
     const rail = railRef.current;
     const tab = tabRefs.current[index];
     if (!rail || !tab) return;
     const bounds = rail.getBoundingClientRect();
     const item = tab.getBoundingClientRect();
     // Scroll just the thumbnail rail; switching products should not scroll the page vertically.
-    const offset = item.left < bounds.left ? item.left - bounds.left
-      : item.right > bounds.right ? item.right - bounds.right : 0;
-    if (offset) rail.scrollBy({ left: offset, behavior: scrollBehavior() });
+    if (item.left >= bounds.left && item.right <= bounds.right) return;
+    // Align to a snap point so a partially visible final tile doesn't snap back out of view.
+    const gap = parseFloat(getComputedStyle(rail).columnGap);
+    const stride = item.width + gap;
+    const visible = Math.max(1, Math.floor((rail.clientWidth + gap) / stride));
+    const first = item.left < bounds.left ? index : Math.max(0, index - visible + 1);
+    rail.scrollTo({ left: first * stride, behavior });
   }
 
   function select(index: number) {
+    if (selected === index && products[index].dualOutput) setReplay((value) => value + 1);
     setSelected(index);
     setFocused(index);
     setRequested((previous) => previous.has(index) ? previous : new Set(Array.from(previous).concat(index)));
@@ -131,9 +146,9 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
       </header>
 
       <div className={styles.stage} data-showroom-stage data-finish={active.finish}>
-        <div className={styles.scene}>
-          {products.map((product, index) => requested.has(index) && (
-            <ExplorerImage key={product.id} product={product} active={index === selected} initial={index === 0} />
+        <div className={styles.scene} hidden={!!active.dualOutput}>
+          {products.map((product, index) => !product.dualOutput && requested.has(index) && (
+            <ExplorerImage key={product.id} product={product} active={index === selected} initial={index === initial} />
           ))}
         </div>
 
@@ -146,29 +161,55 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
             aria-hidden={index !== selected}
             inert={index !== selected}
             data-active={index === selected}
+            data-dual={!!product.dualOutput}
             className={styles.panel}
           >
-            <div className={styles.identity}>
-              <p className={styles.technology}>{product.technology}</p>
-              <h3>{product.name}</h3>
-              <p className={styles.description}>{product.description}</p>
-            </div>
-            <div className={styles.specification}>
-              <div className={styles.selection}>
-                <p className={styles.technology}>Selection note</p>
-                <p>{product.selection}</p>
-              </div>
-              <div className={styles.actions}>
-                <Link href={product.href} className={`focus-ring ${styles.link}`} prefetch={false}>
-                  View product details <ArrowRight size={17} aria-hidden="true" />
+            {product.dualOutput ? (
+              <>
+                <div className={styles.identity}>
+                  <p className={styles.technology}>{product.name}</p>
+                  <h3>One Meter. <span>Two Signals.</span></h3>
+                  <p className={styles.description}>{product.dualOutput.description}</p>
+                </div>
+                <div className={styles.instrument}>
+                  <Image
+                    src={product.image.src}
+                    alt={product.image.alt}
+                    width={1152}
+                    height={3272}
+                    sizes="(min-width: 980px) 140px, 110px"
+                  />
+                  {index === selected && <DualSignals key={replay} />}
+                </div>
+                <Link href={product.dualOutput.href} className={`focus-ring ${styles.launchLink}`} prefetch={false}>
+                  {product.dualOutput.label} <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                {product.related && (
-                  <Link href={product.related.href} className={`focus-ring ${styles.related}`} prefetch={false}>
-                    {product.related.label} <ArrowRight size={13} aria-hidden="true" />
-                  </Link>
-                )}
-              </div>
-            </div>
+              </>
+            ) : (
+              <>
+                <div className={styles.identity}>
+                  <p className={styles.technology}>{product.technology}</p>
+                  <h3>{product.name}</h3>
+                  <p className={styles.description}>{product.description}</p>
+                </div>
+                <div className={styles.specification}>
+                  <div className={styles.selection}>
+                    <p className={styles.technology}>Selection note</p>
+                    <p>{product.selection}</p>
+                  </div>
+                  <div className={styles.actions}>
+                    <Link href={product.href} className={`focus-ring ${styles.link}`} prefetch={false}>
+                      View product details <ArrowRight size={17} aria-hidden="true" />
+                    </Link>
+                    {product.related && (
+                      <Link href={product.related.href} className={`focus-ring ${styles.related}`} prefetch={false}>
+                        {product.related.label} <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </article>
         ))}
       </div>
@@ -214,7 +255,7 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
             href={product.href}
             ref={(node) => { tabRefs.current[index] = node; }}
             role={enhanced ? "tab" : undefined}
-            aria-label={product.name}
+            aria-label={product.isNew ? `${product.name}, new` : product.name}
             aria-controls={enhanced ? `explorer-panel-${product.id}` : undefined}
             aria-selected={enhanced ? index === selected : undefined}
             tabIndex={enhanced ? (index === focused ? 0 : -1) : undefined}
@@ -223,6 +264,7 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
             onClick={(event) => onClick(event, index)}
             onKeyDown={(event) => onKey(event, index)}
           >
+            {product.isNew && <span className={styles.newLabel}>New</span>}
             <span className={styles.thumbnail} data-soft-edges={product.id === "electromagnetic-flowmeter"}>
               <Image src={product.image.src} alt="" fill sizes="100px" loading="lazy" />
             </span>
@@ -241,6 +283,33 @@ export function ProductExplorer({ products, catalogHref, additionalLinks, headin
         </nav>
       )}
     </section>
+  );
+}
+
+function DualSignals() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const signals = ref.current;
+    if (!signals || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    signals.dataset.motion = "waiting";
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      signals.dataset.motion = "play";
+      observer.disconnect();
+    }, { threshold: 0.35 });
+    observer.observe(signals);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className={styles.signals} ref={ref}>
+      <svg viewBox="0 0 160 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M0 24 H42 C66 24 72 0 100 0 H160 M42 24 C66 24 72 100 100 100 H160" />
+      </svg>
+      <p><span>01 —</span> Gas Flow</p>
+      <p><span>02 —</span> Temperature</p>
+    </div>
   );
 }
 

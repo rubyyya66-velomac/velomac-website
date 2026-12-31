@@ -14,6 +14,7 @@ import { Container, Section } from "@/components/Layout";
 import LiquidPhaseCheck from "@/components/LiquidPhaseCheck";
 import { MobileDisclosure } from "@/components/MobileDisclosure";
 import { SpecTable } from "@/components/SpecTable";
+import { ThermalDualOutput } from "@/components/ThermalDualOutput";
 import { applications } from "@/content/applications";
 import { articles } from "@/content/resources";
 import { getProductBySlug, products } from "@/content/products";
@@ -162,6 +163,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             ? [{ href: "#liquid-phase-check" as const, label: "Liquid phase" }]
             : []),
           { href: "#configuration", label: "Configuration" },
+          ...(product.slug === "thermal-mass-flowmeter"
+            ? [{ href: "#dual-output-configuration" as const, label: "Dual output" }]
+            : []),
           { href: "#technical-data", label: "Technical data" },
           ...(product.slug === "electromagnetic-flowmeter"
             ? [{ href: "#application-checks" as const, label: "Application checks" }]
@@ -337,6 +341,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </Container>
         </Section>
       ) : null}
+
+      {product.slug === "thermal-mass-flowmeter" ? <ThermalDualOutput /> : null}
 
       <Section id="technical-data" className="scroll-mt-28 bg-white">
         <Container className="grid gap-8">

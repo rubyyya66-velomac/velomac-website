@@ -74,7 +74,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`${frame.band} border-y border-metal-100 bg-metal-50`}>
+      <section className="border-y border-metal-100 bg-metal-50 pb-3 pt-9 md:pb-5 md:pt-14">
         <div className={frame.frame}>
           <HomepageProductExplorer />
         </div>

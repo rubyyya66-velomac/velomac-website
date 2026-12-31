@@ -35,6 +35,7 @@ const routes = [...new Set([
   "/contact",
   ...products.map((product) => `/products/${product.slug}`),
   "/products/vortex-flowmeter/wide-turndown-anti-vibration",
+  "/products/thermal-mass-flowmeter/dual-output",
   ...applications.map((application) => `/applications/${application.slug}`),
   ...technology.categories.map((category) => `/technology/${category.slug}`),
   ...technology.articles.map((article) => `/technology/${article.slug}`),

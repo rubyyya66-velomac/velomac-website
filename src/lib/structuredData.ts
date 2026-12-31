@@ -1,6 +1,7 @@
 import type { Product } from "@/types/content";
 import type { ResourceArticle } from "@/content/articles";
 import { site } from "@/content/site";
+import { thermalDualOutput } from "@/content/thermalDualOutput";
 import { absoluteUrl } from "@/lib/seo";
 
 export type BreadcrumbItem = {
@@ -62,11 +63,16 @@ export function breadcrumbStructuredData(items: BreadcrumbItem[]) {
   };
 }
 
+const featuredVariants = new Map([
+  ["vortex-flowmeter", "/products/vortex-flowmeter/wide-turndown-anti-vibration"],
+  [thermalDualOutput.parentSlug, thermalDualOutput.path]
+]);
+
 export function productStructuredData(product: Product) {
-  const isProductGroup = product.slug === "vortex-flowmeter";
+  const variantPath = featuredVariants.get(product.slug);
   const data = {
     "@context": "https://schema.org",
-    "@type": isProductGroup ? "ProductGroup" : "Product",
+    "@type": variantPath ? "ProductGroup" : "Product",
     "@id": productEntityId(product),
     name: product.name,
     description: product.seo.description,
@@ -83,11 +89,11 @@ export function productStructuredData(product: Product) {
     mainEntityOfPage: absoluteUrl(`/products/${product.slug}`)
   };
 
-  if (isProductGroup) {
+  if (variantPath) {
     return {
       ...data,
       hasVariant: {
-        "@id": absoluteUrl("/products/vortex-flowmeter/wide-turndown-anti-vibration#product")
+        "@id": absoluteUrl(`${variantPath}#product`)
       }
     };
   }
@@ -132,7 +138,7 @@ export function productVariantStructuredData({
 }
 
 function productEntityId(product: Product) {
-  const fragment = product.slug === "vortex-flowmeter" ? "product-group" : "product";
+  const fragment = featuredVariants.has(product.slug) ? "product-group" : "product";
   return absoluteUrl(`/products/${product.slug}#${fragment}`);
 }
 

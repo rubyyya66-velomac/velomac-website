@@ -51,6 +51,10 @@ const productReviewConfigs: Record<string, ApplicationReviewProductConfig> = {
     heading: "Thermal mass application focus",
     fields: ["gasComposition", "compositionStability", "moisture"]
   },
+  "dual-output": {
+    heading: "Dual-output thermal mass configuration",
+    fields: ["gasComposition", "compositionStability", "moisture", "outputApproval"]
+  },
   "gas-turbine-flowmeter": {
     heading: "Gas turbine application focus",
     fields: ["gasComposition", "compositionStability", "moisture", "straightRun", "outputApproval"]
