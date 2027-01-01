@@ -50,7 +50,7 @@ for (const route of routes) {
   }
 
   const schema = parseJsonLd(html);
-  const schemaEntities = schema.values.flatMap(schemaEntitiesFromValue);
+  const schemaEntities = schema.values.flatMap((value) => schemaEntitiesFromValue(value));
   const imageAlts = extractImageAlts(html);
   pages.push({
     route,
@@ -70,13 +70,12 @@ for (const route of routes) {
   });
 }
 
-const schemaEntityTypes = new Map();
+const primaryProducts = new Map();
 for (const page of pages) {
   for (const entity of page.schemaEntities) {
-    if (!entity.id) continue;
-    const types = schemaEntityTypes.get(entity.id) || new Set();
-    entity.types.forEach((type) => types.add(type));
-    schemaEntityTypes.set(entity.id, types);
+    if (entity.id && !entity.variantRelation && entity.types.some((type) => ["Product", "ProductGroup"].includes(type))) {
+      primaryProducts.set(entity.id, entity);
+    }
   }
 }
 
@@ -84,12 +83,33 @@ const schemaRelationshipProblems = [];
 for (const page of pages) {
   for (const entity of page.schemaEntities) {
     if (entity.types.some((type) => ["Product", "ProductGroup"].includes(type))) {
-      if (entity.mainEntityOfPage.length !== 1 || entity.mainEntityOfPage[0] !== page.canonical) {
+      const primary = !entity.variantRelation;
+      const source = primaryProducts.get(entity.id);
+      if (!primary && (!source || source.name !== entity.name || source.url !== entity.url ||
+          source.productGroupID !== entity.productGroupID || !source.types.some((type) => entity.types.includes(type)))) {
+        schemaRelationshipProblems.push({
+          route: page.route,
+          entity: entity.id,
+          property: entity.variantRelation,
+          issue: "Embedded product does not match its own page"
+        });
+      }
+      if (primary && (entity.mainEntityOfPage.length !== 1 || entity.mainEntityOfPage[0] !== page.canonical)) {
         schemaRelationshipProblems.push({
           route: page.route,
           entity: entity.id,
           property: "mainEntityOfPage",
           issue: `expected ${page.canonical}; found ${entity.mainEntityOfPage.join(", ") || "no value"}`
+        });
+      }
+      if (!entity.name || !entity.url || !entity.id || !entity.id.startsWith(`${entity.url}#`) ||
+          (primary ? entity.url !== page.canonical : entity.mainEntityOfPage.length > 0) ||
+          (entity.types.includes("ProductGroup") && !entity.productGroupID)) {
+        schemaRelationshipProblems.push({
+          route: page.route,
+          entity: entity.id,
+          property: entity.variantRelation || "product",
+          issue: "Check product name, URL, identifier, group ID and primary page ownership"
         });
       }
     }
@@ -102,7 +122,7 @@ for (const page of pages) {
       });
     }
     for (const target of entity.hasVariant) {
-      const targetTypes = [...(schemaEntityTypes.get(target) || [])];
+      const targetTypes = page.schemaEntities.find((item) => item.id === target)?.types || [];
       if (!targetTypes.includes("Product")) {
         schemaRelationshipProblems.push({
           route: page.route,
@@ -122,7 +142,7 @@ for (const page of pages) {
       });
     }
     for (const target of entity.isVariantOf) {
-      const targetTypes = [...(schemaEntityTypes.get(target) || [])];
+      const targetTypes = page.schemaEntities.find((item) => item.id === target)?.types || [];
       if (!targetTypes.some((type) => ["ProductGroup", "ProductModel"].includes(type))) {
         schemaRelationshipProblems.push({
           route: page.route,
@@ -242,8 +262,8 @@ function schemaTypesFromValue(value) {
   return Array.isArray(value["@type"]) ? value["@type"] : value["@type"] ? [value["@type"]] : [];
 }
 
-function schemaEntitiesFromValue(value) {
-  if (Array.isArray(value)) return value.flatMap(schemaEntitiesFromValue);
+function schemaEntitiesFromValue(value, relation = null) {
+  if (Array.isArray(value)) return value.flatMap((item) => schemaEntitiesFromValue(item, relation));
   if (!value || typeof value !== "object") return [];
 
   const types = Array.isArray(value["@type"])
@@ -254,6 +274,10 @@ function schemaEntitiesFromValue(value) {
   const current = types.length > 0
     ? [{
         id: typeof value["@id"] === "string" ? value["@id"] : null,
+        variantRelation: relation === "hasVariant" || relation === "isVariantOf" ? relation : null,
+        name: value.name,
+        url: value.url,
+        productGroupID: value.productGroupID,
         types,
         mainEntityOfPage: schemaReferenceIds(value.mainEntityOfPage),
         hasVariant: schemaReferenceIds(value.hasVariant),
@@ -263,7 +287,7 @@ function schemaEntitiesFromValue(value) {
 
   return [
     ...current,
-    ...Object.values(value).flatMap(schemaEntitiesFromValue)
+    ...Object.entries(value).flatMap(([key, child]) => schemaEntitiesFromValue(child, key))
   ];
 }
 

@@ -38,15 +38,7 @@ export default async function WideTurndownAntiVibrationPage({ params }: { params
 
   return (
     <>
-      <JsonLd
-        data={productVariantStructuredData({
-          parentProduct,
-          path: pagePath,
-          name: featuredVortexSolution.hero.title,
-          description: featuredVortexSolution.metadata.description,
-          image: featuredVortexSolution.hero.image.src
-        })}
-      />
+      <JsonLd data={productVariantStructuredData(parentProduct)} />
       <JsonLd
         data={breadcrumbStructuredData([
           { name: "Home", path: "/" },

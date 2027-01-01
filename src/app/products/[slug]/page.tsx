@@ -488,7 +488,8 @@ const relatedTechnologyByProduct: Record<string, { href: string; label: string }
     { href: "/quality-innovation", label: "Electromagnetic Certification Evidence" }
   ],
   "liquid-turbine-flowmeter": [
-    { href: "/technology/master-meter-liquid-calibration", label: "Master-Meter Liquid Calibration" }
+    { href: "/technology/master-meter-liquid-calibration", label: "Master-Meter Liquid Calibration" },
+    { href: "/technology/liquid-flow-calibration-bench", label: "Liquid Flow Calibration Bench" }
   ],
   "gas-turbine-flowmeter": [
     { href: "/technology/gas-flow-calibration", label: "Gas Flow Calibration" }
@@ -513,6 +514,7 @@ const relatedTechnologyByProduct: Record<string, { href: string; label: string }
 const curatedResourceSlugsByProduct: Record<string, string[]> = {
   "vortex-flowmeter": [
     "vortex-flowmeter-steam-selection",
+    "vortex-flowmeter-complex-flow-challenges",
     "pharma-utility-flow-measurement-precheck",
     "cement-carbon-capture-utility-flow",
     "steam-flowmeter-sizing-production-expansion",
@@ -529,6 +531,7 @@ const curatedResourceSlugsByProduct: Record<string, string[]> = {
     "reclaimed-water-flowmeter-sizing-dn500"
   ],
   "ultrasonic-flowmeter": [
+    "no-cut-retrofit-flowmeter-selection",
     "data-center-commissioning-water-flow-record",
     "data-center-water-recovery-flow-measurement",
     "temporary-wastewater-flow-measurement-brownfield-upgrade",

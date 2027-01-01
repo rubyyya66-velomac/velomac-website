@@ -1,6 +1,7 @@
 import type { Product } from "@/types/content";
 import type { ResourceArticle } from "@/content/articles";
 import { site } from "@/content/site";
+import { featuredVortexSolution as vortex } from "@/content/featuredVortexSolution";
 import { thermalDualOutput } from "@/content/thermalDualOutput";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -64,20 +65,31 @@ export function breadcrumbStructuredData(items: BreadcrumbItem[]) {
 }
 
 const featuredVariants = new Map([
-  ["vortex-flowmeter", "/products/vortex-flowmeter/wide-turndown-anti-vibration"],
-  [thermalDualOutput.parentSlug, thermalDualOutput.path]
+  [vortex.parentProductSlug, {
+    path: `/products/${vortex.parentProductSlug}/${vortex.slug}`,
+    name: vortex.hero.title,
+    description: vortex.metadata.description,
+    image: vortex.hero.image.src
+  }],
+  [thermalDualOutput.parentSlug, {
+    path: thermalDualOutput.path,
+    name: thermalDualOutput.name,
+    description: thermalDualOutput.description,
+    image: thermalDualOutput.image.src
+  }]
 ]);
 
-export function productStructuredData(product: Product) {
-  const variantPath = featuredVariants.get(product.slug);
-  const data = {
-    "@context": "https://schema.org",
-    "@type": variantPath ? "ProductGroup" : "Product",
-    "@id": productEntityId(product),
+function productEntities(product: Product) {
+  const variant = featuredVariants.get(product.slug);
+  const url = absoluteUrl(`/products/${product.slug}`);
+  const family = {
+    "@type": variant ? "ProductGroup" : "Product",
+    "@id": `${url}#${variant ? "product-group" : "product"}`,
+    ...(variant ? { productGroupID: product.slug } : {}),
     name: product.name,
     description: product.seo.description,
     image: absoluteUrl(product.image),
-    url: absoluteUrl(`/products/${product.slug}`),
+    url,
     category: product.category,
     brand: {
       "@type": "Brand",
@@ -85,61 +97,45 @@ export function productStructuredData(product: Product) {
     },
     manufacturer: {
       "@id": absoluteUrl("/#organization")
-    },
-    mainEntityOfPage: absoluteUrl(`/products/${product.slug}`)
-  };
-
-  if (variantPath) {
-    return {
-      ...data,
-      hasVariant: {
-        "@id": absoluteUrl(`${variantPath}#product`)
-      }
-    };
-  }
-
-  return data;
-}
-
-export function productVariantStructuredData({
-  parentProduct,
-  path,
-  name,
-  description,
-  image
-}: {
-  parentProduct: Product;
-  path: string;
-  name: string;
-  description: string;
-  image: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${absoluteUrl(path)}#product`,
-    name,
-    description,
-    image: absoluteUrl(image),
-    url: absoluteUrl(path),
-    category: parentProduct.category,
-    brand: {
-      "@type": "Brand",
-      name: "Velomac"
-    },
-    manufacturer: {
-      "@id": absoluteUrl("/#organization")
-    },
-    mainEntityOfPage: absoluteUrl(path),
-    isVariantOf: {
-      "@id": productEntityId(parentProduct)
     }
   };
+
+  if (!variant) return { family };
+
+  const configuration = {
+    "@type": "Product",
+    "@id": absoluteUrl(`${variant.path}#product`),
+    url: absoluteUrl(variant.path),
+    name: variant.name,
+    description: variant.description,
+    image: absoluteUrl(variant.image),
+    category: family.category,
+    brand: family.brand,
+    manufacturer: family.manufacturer
+  };
+  return { family, configuration };
 }
 
-function productEntityId(product: Product) {
-  const fragment = featuredVariants.has(product.slug) ? "product-group" : "product";
-  return absoluteUrl(`/products/${product.slug}#${fragment}`);
+// Each page describes both ends of the relationship, but only its own primary entity.
+export function productStructuredData(product: Product) {
+  const { family, configuration } = productEntities(product);
+  return {
+    "@context": "https://schema.org",
+    ...family,
+    mainEntityOfPage: family.url,
+    ...(configuration ? { hasVariant: configuration } : {})
+  };
+}
+
+export function productVariantStructuredData(parentProduct: Product) {
+  const { family, configuration } = productEntities(parentProduct);
+  if (!configuration) throw new Error(`Missing featured configuration for ${parentProduct.slug}`);
+  return {
+    "@context": "https://schema.org",
+    ...configuration,
+    mainEntityOfPage: configuration.url,
+    isVariantOf: family
+  };
 }
 
 export function articleStructuredData(article: ResourceArticle) {

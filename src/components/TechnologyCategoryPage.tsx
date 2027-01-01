@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CTASection } from "@/components/CTASection";
 import { Container, Section } from "@/components/Layout";
 import { TechnologyCard } from "@/components/TechnologyCard";
+import { getArticleBySlug } from "@/content/articles";
 import {
   getTechnologyArticlesByCategory,
   type TechnologyCategory
@@ -73,8 +74,7 @@ export function TechnologyCategoryPage({ category }: { category: TechnologyCateg
               </h2>
             </div>
             <p className="max-w-3xl text-base leading-7 text-slate-600 sm:text-lg">
-              Each case focuses on the operating problem, the engineering approach and the confirmed
-              information needed to judge its application value.
+              <CaseGuidance category={category.id} />
             </p>
           </div>
 
@@ -95,4 +95,39 @@ export function TechnologyCategoryPage({ category }: { category: TechnologyCateg
       />
     </>
   );
+}
+
+function CaseGuidance({ category }: { category: TechnologyCategory["id"] }) {
+  if (category === "testing-calibration") {
+    return (
+      <>
+        A vibration test tracks how the meter responds to mechanical disturbance at a given flow.
+        Calibration compares the reading with a reference at selected flow points. For a line near a
+        pump or compressor, compare the test conditions with the{" "}
+        <Link href="/applications/high-vibration-pipelines" className="focus-ring font-semibold text-industrial-700 underline underline-offset-4">
+          vibration and flow conditions at the installation point
+        </Link>.
+      </>
+    );
+  }
+
+  if (category === "application-engineering") {
+    const guide = getArticleBySlug("no-cut-retrofit-flowmeter-selection");
+    return (
+      <>
+        Before replacing an orifice plate, compare the pressure loss at peak flow with the allowable
+        drop. Check whether the proposed meter can measure the lowest operating flow and whether
+        there is enough straight pipe on both sides.
+        {guide && (
+          <> If the line must stay intact, review{" "}
+            <Link href={`/resources/${guide.slug}`} className="focus-ring font-semibold text-industrial-700 underline underline-offset-4">
+              retrofit options that avoid cutting the pipe
+            </Link>.
+          </>
+        )}
+      </>
+    );
+  }
+
+  return "Each case focuses on the operating problem, the engineering approach and the confirmed information needed to judge its application value.";
 }

@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container, Section } from "@/components/Layout";
+import { getArticleBySlug } from "@/content/articles";
 import { technologyContent } from "@/content/technology";
 
 const overview = technologyContent.flowCalibrationOverview;
 const methods = overview.methods;
 
 export function FlowCalibrationCategoryPage() {
+  const calibrationGuide = getArticleBySlug("flowmeter-number-proven");
   return (
     <>
       <section className="border-b border-metal-200 bg-white">
@@ -82,6 +84,15 @@ export function FlowCalibrationCategoryPage() {
               </article>
             ))}
           </div>
+          {calibrationGuide && (
+            <p className="mt-6 max-w-3xl text-base leading-7 text-slate-700">
+              Before accepting a calibration result, check which reference was used and whether the
+              test points cover your operating range.{" "}
+              <Link href={`/resources/${calibrationGuide.slug}`} className="focus-ring font-semibold text-industrial-700 underline underline-offset-4">
+                How to review the evidence behind a flow reading
+              </Link>
+            </p>
+          )}
         </Container>
       </Section>
 

@@ -6,13 +6,13 @@ import { ApplicationReview } from "@/components/ApplicationReview";
 import { ApplicationReviewLink } from "@/components/ApplicationReviewLink";
 import { JsonLd } from "@/components/JsonLd";
 import { Container } from "@/components/Layout";
+import { getArticleBySlug } from "@/content/articles";
 import { getProductBySlug } from "@/content/products";
 import { thermalDualOutput as meter } from "@/content/thermalDualOutput";
 import { buildPageMetadata } from "@/lib/seo";
 import { breadcrumbStructuredData, productVariantStructuredData } from "@/lib/structuredData";
 
 const familyPath = `/products/${meter.parentSlug}`;
-const description = "Velomac’s dual-output thermal mass flowmeter sends gas flow and temperature to separate 4–20 mA analogue inputs. Check signal scaling and wiring requirements.";
 
 export function generateStaticParams() {
   return [{ slug: meter.parentSlug }];
@@ -20,7 +20,7 @@ export function generateStaticParams() {
 
 export const metadata = buildPageMetadata({
   title: `${meter.name} | Two 4–20 mA Signals | Velomac`,
-  description,
+  description: meter.description,
   path: meter.path,
   image: meter.image.src,
   imageAlt: meter.image.alt
@@ -50,16 +50,11 @@ export default async function DualOutputPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const family = getProductBySlug(slug);
   if (slug !== meter.parentSlug || !family) notFound();
+  const signalGuide = getArticleBySlug("plc-flowmeter-signal-integration");
 
   return (
     <>
-      <JsonLd data={productVariantStructuredData({
-        parentProduct: family,
-        path: meter.path,
-        name: meter.name,
-        description,
-        image: meter.image.src
-      })} />
+      <JsonLd data={productVariantStructuredData(family)} />
       <JsonLd data={breadcrumbStructuredData([
         { name: "Home", path: "/" },
         { name: "Products", path: "/products" },
@@ -137,6 +132,11 @@ export default async function DualOutputPage({ params }: { params: Promise<{ slu
             <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
               If your control system needs two analogue inputs, specify dual 4–20 mA outputs. A single 4–20 mA output with RS485 provides only one analogue signal. RS485 carries digital data.
             </p>
+            {signalGuide && (
+              <Link href={`/resources/${signalGuide.slug}`} className="focus-ring mt-4 inline-block font-semibold text-industrial-700 underline underline-offset-4">
+                How to check flowmeter signals at the PLC
+              </Link>
+            )}
           </div>
           <div className="divide-y divide-metal-200">
             {checks.map(({ title, text }, index) => (
